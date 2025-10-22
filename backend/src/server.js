@@ -2,14 +2,17 @@ import express from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
 
-import authRoutes from './routes/authRoute.js'
-import messagesRoute from './routes/messageRoutes.js'
+import authRoutes from './routes/authRoute.js';
+import messagesRoute from './routes/messageRoutes.js';
+import { connectDb } from './lib/db.js';
 
 
 const app = express();
 const __dirname = path.resolve()
 dotenv.config()
 const port = process.env.PORT
+
+app.use(express.json());
 
 app.use('/api/auth', authRoutes)
 app.use('/api/messages', messagesRoute)
@@ -23,5 +26,8 @@ if(process.env.NODE_ENV === 'production'){
         res.sendFile(path.join(__dirname, "../frontend/dist/index.html"))
     })
 }
+connectDb();
+app.listen(port, () =>{ 
+console.log('Server running on port:' + port);
 
-app.listen(port, () => console.log('Server running on port:' + port));
+});
