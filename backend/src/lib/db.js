@@ -1,11 +1,14 @@
 import mongoose from 'mongoose'
 
 export const connectDb = async() => {
-    try{
+         if (!process.env.MONGO_URI) {
+        throw new Error('MONGO_URI environment variable is not defined');
+    }
+ try{
         const conn = await mongoose.connect(process.env.MONGO_URI)
         console.log("MONGODB CONNECTED:", conn.connection.host)
     } catch (err) {
-        console.log('Error connection to MONGODB:', err)
-        process.exit(1); //1 status code means failed 0 means success
+        console.log('Error connecting to MONGODB:', err)
+        throw err; 
     }
 }
