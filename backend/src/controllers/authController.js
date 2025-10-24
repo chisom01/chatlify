@@ -61,32 +61,34 @@ export const signup = async (req, res) => {
   }
 };
 
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+   if (!email || !password) {
+   return res.status(400).json({ msg: "Email and password are required" });
+ }
 
-export const login = async(req, res) => {
-  const {email, password} = req.body
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ msg: "Invalid credentials" });
 
-try {
-const user = await User.findOne({email});
-  if(!user) return res.status(400).json({msg: "Invalid credentials"})
-
-  const isPassswordCorrect = await bcrypt.compare(password, user.password)
-  if(!isPassswordCorrect) return res.status(400).json({msg: "Invalid credentials"})
-
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
+    if (!isPasswordCorrect)
+      return res.status(400).json({ msg: "Invalid credentials" });
     generateToken(user._id, res);
 
     res.status(200).json({
-        _id: user._id,
+      _id: user._id,
       fullName: user.fullName,
       email: user.email,
       profilePic: user.profilePic,
-    })
-} catch (error) {
-  console.error('Error in login controller:', error);
-  res.status(500).json({msg: "internal server error"});
-}
+    });
+  } catch (error) {
+    console.error("Error in login controller:", error);
+    res.status(500).json({ msg: "internal server error" });
+  }
 };
 
 export const logout = (_, res) => {
-res.cookie('jwt', "", {maxAge: 0});
-res.status(200).json({msg: 'logged out successfully'});
+  res.cookie("jwt", "", { maxAge: 0 });
+  res.status(200).json({ msg: "logged out successfully" });
 };

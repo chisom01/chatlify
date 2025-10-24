@@ -1,5 +1,5 @@
 import express from 'express';
-import {ENV} from '../src/lib/env.js'
+import {ENV} from './lib/env.js'
 import path from 'path';
 
 import authRoutes from './routes/authRoute.js';
