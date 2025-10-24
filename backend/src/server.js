@@ -1,5 +1,5 @@
 import express from 'express';
-import dotenv from 'dotenv';
+import {ENV} from '../src/lib/env.js'
 import path from 'path';
 
 import authRoutes from './routes/authRoute.js';
@@ -9,8 +9,8 @@ import { connectDb } from './lib/db.js';
 
 const app = express();
 const __dirname = path.resolve()
-dotenv.config()
-const port = process.env.PORT
+
+const port = ENV.PORT
 
 app.use(express.json());
 
@@ -19,7 +19,7 @@ app.use('/api/messages', messagesRoute)
 
 //make ready for deployment
 
-if(process.env.NODE_ENV === 'production'){
+if(ENV.NODE_ENV === 'production'){
     app.use(express.static(path.join(__dirname, "../frontend/dist")))
 
     app.get("*", (req, res) => {

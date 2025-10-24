@@ -1,6 +1,8 @@
 import User from "../model/userModel.js";
 import bcrypt from "bcryptjs";
+import {ENV} from '../lib/env.js'
 import { generateToken } from "../lib/utils.js";
+import { sendWelcomeEmail } from "../emails/emailHandlers.js";
 
 export const signup = async (req, res) => {
   const { fullName, email, password, profilePic } = req.body;
@@ -36,7 +38,7 @@ export const signup = async (req, res) => {
     });
 
    generateToken(newUser._id, res);
-        await newUser.save();
+       const savedUser =  await newUser.save();
 
         res.status(201).json({
             _id: newUser._id,
@@ -44,6 +46,12 @@ export const signup = async (req, res) => {
             email: newUser.email,
             profilePic: newUser.profilePic,
         })
+
+        try {
+            await sendWelcomeEmail(savedUser.email, savedUser.fullName, ENV.CLIENT_URL)
+        } catch (err) {
+            console.error('Failed to send welcome email:', err)
+       }
   } catch (error) {
     console.log("Error in signup controller: ", error);
     res.status(500).json({ msg: "Internal server error" });
