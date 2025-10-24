@@ -1,6 +1,6 @@
 import User from "../model/userModel.js";
 import bcrypt from "bcryptjs";
-import {ENV} from '../lib/env.js'
+import { ENV } from "../lib/env.js";
 import { generateToken } from "../lib/utils.js";
 import { sendWelcomeEmail } from "../emails/emailHandlers.js";
 
@@ -19,8 +19,8 @@ export const signup = async (req, res) => {
     }
     // check if email is valid regex
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-           if (!emailRegex.test(email)) {
-        return res.status(400).json({msg: "Invalid email format"})
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ msg: "Invalid email format" });
     }
 
     const user = await User.findOne({ email });
@@ -37,23 +37,56 @@ export const signup = async (req, res) => {
       profilePic,
     });
 
-   generateToken(newUser._id, res);
-       const savedUser =  await newUser.save();
+    const savedUser = await newUser.save();
+    generateToken(savedUser._id, res);
+    res.status(201).json({
+      _id: newUser._id,
+      fullName: newUser.fullName,
+      email: newUser.email,
+      profilePic: newUser.profilePic,
+    });
 
-        res.status(201).json({
-            _id: newUser._id,
-            fullName: newUser.fullName,
-            email: newUser.email,
-            profilePic: newUser.profilePic,
-        })
-
-        try {
-            await sendWelcomeEmail(savedUser.email, savedUser.fullName, ENV.CLIENT_URL)
-        } catch (err) {
-            console.error('Failed to send welcome email:', err)
-       }
+    try {
+      await sendWelcomeEmail(
+        savedUser.email,
+        savedUser.fullName,
+        ENV.CLIENT_URL
+      );
+    } catch (err) {
+      console.error("Failed to send welcome email:", err);
+    }
   } catch (error) {
     console.log("Error in signup controller: ", error);
     res.status(500).json({ msg: "Internal server error" });
   }
+};
+
+
+export const login = async(req, res) => {
+  const {email, password} = req.body
+
+try {
+const user = await User.findOne({email});
+  if(!user) return res.status(400).json({msg: "Invalid credentials"})
+
+  const isPassswordCorrect = await bcrypt.compare(password, user.password)
+  if(!isPassswordCorrect) return res.status(400).json({msg: "Invalid credentials"})
+
+    generateToken(user._id, res);
+
+    res.status(200).json({
+        _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      profilePic: user.profilePic,
+    })
+} catch (error) {
+  console.error('Error in login controller:', error);
+  res.status(500).json({msg: "internal server error"});
+}
+};
+
+export const logout = (_, res) => {
+res.cookie('jwt', "", {maxAge: 0});
+res.status(200).json({msg: 'logged out successfully'});
 };
