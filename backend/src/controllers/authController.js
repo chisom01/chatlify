@@ -1,4 +1,5 @@
 import User from "../model/userModel.js";
+import jwt from 'jsonwebtoken'
 import bcrypt from "bcryptjs";
 import { ENV } from "../lib/env.js";
 import { generateToken } from "../lib/utils.js";
@@ -68,22 +69,29 @@ export const login = async (req, res) => {
    return res.status(400).json({ msg: "Email and password are required" });
  }
 
-  try {
+ 
     const user = await User.findOne({ email });
     if (!user) return res.status(400).json({ msg: "Invalid credentials" });
 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
     if (!isPasswordCorrect)
       return res.status(400).json({ msg: "Invalid credentials" });
-    generateToken(user._id, res);
-
-    res.status(200).json({
-      _id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      profilePic: user.profilePic,
+   
+ try {
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    }); // Replace 'secret' with a real secret
+    // res.status(200).json({ token });
+    res.cookie("jwt", token, {
+      // Set the token in a cookie
+      httpOnly: true, // Make the cookie accessible only by the web server
+      // sameSite: 'None', //  Allow cross-site cookies (for development, be cautious in production)
+      // secure: true,   //  Ensure the cookie is only sent over HTTPS (for production)
+      path: "/", //  Set the cookie path to be accessible across the entire site
+      // expires: Date.now().setHours(1)
     });
-  } catch (error) {
+    res.status(200).json({ token });
+    } catch (error) {
     console.error("Error in login controller:", error);
     res.status(500).json({ msg: "internal server error" });
   }
