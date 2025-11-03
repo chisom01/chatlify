@@ -13,6 +13,7 @@ res.cookie('jwt', token, {
     maxAge: 7 * 24 * 60 * 60 * 1000, //amount of days specified to last
     httpOnly: true, // prevent XSS attacks: cross-site scripting
     sameSite: 'strict', // CSRF attacks
+    path: "/",
     secure: ENV.NODE_ENV === 'development' ? false : true,
 });
 

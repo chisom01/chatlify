@@ -77,7 +77,8 @@ export const login = async (req, res) => {
     if (!isPasswordCorrect)
       return res.status(400).json({ msg: "Invalid credentials" });
    
- try {
+
+try {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "1h",
     }); // Replace 'secret' with a real secret
@@ -95,7 +96,16 @@ export const login = async (req, res) => {
     console.error("Error in login controller:", error);
     res.status(500).json({ msg: "internal server error" });
   }
-};
+    // generateToken(user._id, res);
+    // res.status(200).json({
+    //   _id: user._id,
+    //   fullName: user.fullName,
+    //   email: user.email,
+    //   profilePic: user.profilePic,
+    // });
+ };
+//  
+
 
 export const logout = (_, res) => {
   res.cookie("jwt", "", { maxAge: 0 });
@@ -108,7 +118,7 @@ export const updateProfile = async(req, res) => {
     const {profilePic} = req.body;
     if(!profilePic) return res.status(400).json({msg: 'Profile pic is required'})
 
-      const userId = req.user._id
+      const userId = req.user.id
 
      const uploadResponse = await cloudinary.uploader.upload(profilePic);
      const updatedUser = await User.findByIdAndUpdate(

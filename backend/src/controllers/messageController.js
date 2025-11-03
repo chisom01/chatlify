@@ -1,5 +1,6 @@
 import Message from '../model/messageModel.js';
 import User from '../model/userModel.js'
+import cloudinary from '../lib/cloudinary.js';
 
 export const getAllContacts = async(req, res) => {
 try {
@@ -49,7 +50,7 @@ export const sendMessage = async(req,res) => {
             text,
             image: imageUrl,
         });
-        const savedMessage = newMessage.save();
+        const savedMessage = await newMessage.save();
         res.status(201).json(savedMessage)
     } catch (error) {
         console.error('Error in controller:', error)
