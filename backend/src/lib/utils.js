@@ -6,7 +6,7 @@ export const generateToken = (userId, res) => {
     throw new Error('JWT_SECRET is not defined in environment variables');
   }
 const token = jwt.sign({userId}, ENV.JWT_SECRET, {
-    expiresIn: '7d',
+    expiresIn: '1h',
 });
 
 res.cookie('jwt', token, {
@@ -17,5 +17,5 @@ res.cookie('jwt', token, {
     secure: ENV.NODE_ENV === 'development' ? false : true,
 });
 
-return token;
+// return token;
 }
