@@ -2,6 +2,7 @@ import express from 'express';
 import {ENV} from './lib/env.js'
 import cookieParser from 'cookie-parser';
 import path from 'path';
+import cors from 'cors'
 
 import authRoutes from './routes/authRoute.js';
 import messagesRoute from './routes/messageRoutes.js';
@@ -14,7 +15,8 @@ const __dirname = path.resolve()
 const port = ENV.PORT
 
 app.use(express.json());
-app.use(cookieParser())
+app.use(cors({origin: ENV.CLIENT_URL, credentials:true, allowedHeaders: ["Content-Type", "Authorization"]}));
+app.use(cookieParser());
 
 app.use('/api/auth', authRoutes)
 app.use('/api/messages', messagesRoute)
