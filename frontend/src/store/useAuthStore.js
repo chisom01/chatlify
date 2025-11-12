@@ -7,6 +7,7 @@ export const useAuthStore = create((set) => ({
     isCheckingAuth: true,
     isSigningUp: false,
     isLoggingIn: false,
+    isUpdating: false,
 
     checkAuth: async() => {
         try {
@@ -56,6 +57,20 @@ export const useAuthStore = create((set) => ({
             toast.success("Logged out successfully")
         } catch (error) {
             console.error('Logout error:', error)
+        }
+    },
+
+    updateProfile: async(data) => {
+    set({isUpdating: true})
+        try {
+            const res = await axiosInstance.put('/auth/update-profile', data)
+            set({authUser: res.data});
+            toast.success('Profile updated succesfully')
+        } catch (error) {
+            console.error('Error in update profile', error);
+            toast.error(error.response?.data?.message)
+        } finally {
+        set({isUpdatingProfileImage: false})
         }
     }
 }));

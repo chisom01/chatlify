@@ -7,7 +7,7 @@ import User from '../model/userModel.js';
 
 export const protectRoute  = async(req, res, next) => {
          try {
-            console.log(req)
+           
        const token = req.cookies.jwt;
               
              if(!token) return res.status(401).json({msg: 'No token provided '})
