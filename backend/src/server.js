@@ -14,7 +14,7 @@ const __dirname = path.resolve()
 
 const port = ENV.PORT
 
-app.use(express.json());
+app.use(express.json({limit: "5mb"}));
 app.use(cors({origin: ENV.CLIENT_URL, credentials:true, allowedHeaders: ["Content-Type", "Authorization"]}));
 app.use(cookieParser());
 
