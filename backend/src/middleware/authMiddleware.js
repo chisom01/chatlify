@@ -11,9 +11,7 @@ export const protectRoute  = async(req, res, next) => {
        const token = req.cookies.jwt;
               
              if(!token) return res.status(401).json({msg: 'No token provided '})
-
-                console.log(ENV.JWT_SECRET);
-                
+                 
             const decoded = jwt.verify(token, ENV.JWT_SECRET)
             if(!decoded) return res.status(402).json({msg: 'Invalid token'})
 

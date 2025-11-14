@@ -80,7 +80,7 @@ export const login = async (req, res) => {
 
 try {
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+      expiresIn: "1d",
     }); // Replace 'secret' with a real secret
     // res.status(200).json({ token });
     res.cookie("jwt", token, {

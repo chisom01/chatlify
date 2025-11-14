@@ -5,30 +5,30 @@ import toast from "react-hot-toast";
 import { ImageIcon, SendIcon, XIcon } from "lucide-react";
 
 function MessageInput() {
-    const {playSound} = useKeyboardSound();
-    const [text, setText] = useState("");
-    const [imagePreview, setImagePreview] = useState(null);
-  
-    const fileInputRef = useRef(null);
-  
-    const { sendMessage, isSoundEnabled } = useChatStore();
+  const { playRandomKeyStrokeSound } = useKeyboardSound();
+  const [text, setText] = useState("");
+  const [imagePreview, setImagePreview] = useState(null);
 
-    const handleSendMessage = (e) => {
-        e.preventDefault()
-        if(!text.trim() && !imagePreview) return;
-        if(isSoundEnabled) playSound();
+  const fileInputRef = useRef(null);
 
-        sendMessage({
-            text: text.trim(),
-            image: imagePreview
-        })
-        setText('')
-        setImagePreview('')
-        if(fileInputRef.current) fileInputRef.current.value= ''
-    };
+  const { sendMessage, isSoundEnabled } = useChatStore();
 
-    const handleImageChange = (e) => {
-           const file = e.target.files[0];
+  const handleSendMessage = (e) => {
+    e.preventDefault();
+    if (!text.trim() && !imagePreview) return;
+    if (isSoundEnabled) playRandomKeyStrokeSound();
+
+    sendMessage({
+      text: text.trim(),
+      image: imagePreview,
+    });
+    setText("");
+    setImagePreview("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
     if (!file.type.startsWith("image/")) {
       toast.error("Please select an image file");
       return;
@@ -37,16 +37,16 @@ function MessageInput() {
     const reader = new FileReader();
     reader.onloadend = () => setImagePreview(reader.result);
     reader.readAsDataURL(file);
-    };
+  };
 
-    const removeImage = () => {
-        setImagePreview(null)
-         if(fileInputRef.current) fileInputRef.current.value= ''
-    }
+  const removeImage = () => {
+    setImagePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   return (
     <div className="p-4 border-t border-slate-700/50">
-        {imagePreview && (
+      {imagePreview && (
         <div className="max-w-3xl mx-auto mb-3 flex items-center">
           <div className="relative">
             <img
@@ -62,21 +62,22 @@ function MessageInput() {
               <XIcon className="w-4 h-4" />
             </button>
           </div>
-          </div>
-          )}
+        </div>
+      )}
 
-          <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto flex space-x-4">
-            <input type="text" 
-            value={text}
-            onChange={(e) => {
-                setText(e.target.value);
-                isSoundEnabled && playSound();
-            }}
-           className="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-lg py-2 px-4"
+      <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto flex space-x-4">
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            isSoundEnabled && playRandomKeyStrokeSound();
+          }}
+          className="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-lg py-2 px-4"
           placeholder="Type your message..."
-            />
+        />
 
-             <input
+        <input
           type="file"
           accept="image/*"
           ref={fileInputRef}
@@ -84,7 +85,7 @@ function MessageInput() {
           className="hidden"
         />
 
-          <button
+        <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className={`bg-slate-800/50 text-slate-400 hover:text-slate-200 rounded-lg px-4 transition-colors ${
@@ -93,7 +94,6 @@ function MessageInput() {
         >
           <ImageIcon className="w-5 h-5" />
         </button>
-
         <button
           type="submit"
           disabled={!text.trim() && !imagePreview}
@@ -101,9 +101,8 @@ function MessageInput() {
         >
           <SendIcon className="w-5 h-5" />
         </button>
-          </form>
+      </form>
     </div>
-  )
+  );
 }
-
-export default MessageInput
+export default MessageInput;
