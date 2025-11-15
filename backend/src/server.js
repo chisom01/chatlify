@@ -1,5 +1,6 @@
 import express from 'express';
 import {ENV} from './lib/env.js'
+import { app, server } from './lib/socket.js';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import cors from 'cors'
@@ -9,7 +10,8 @@ import messagesRoute from './routes/messageRoutes.js';
 import { connectDb } from './lib/db.js';
 
 
-const app = express();
+
+
 const __dirname = path.resolve()
 
 const port = ENV.PORT
@@ -31,7 +33,7 @@ if(ENV.NODE_ENV === 'production'){
     })
 }
 connectDb();
-app.listen(port, () =>{ 
+server.listen(port, () =>{ 
 console.log('Server running on port:' + port);
 
 });
