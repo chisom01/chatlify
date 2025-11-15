@@ -1,6 +1,7 @@
 import Message from '../model/messageModel.js';
 import User from '../model/userModel.js'
 import cloudinary from '../lib/cloudinary.js';
+import { getReceiverSocketId, io } from '../lib/socket.js';
 
 export const getAllContacts = async(req, res) => {
 try {
@@ -51,6 +52,11 @@ export const sendMessage = async(req,res) => {
             image: imageUrl,
         });
         const savedMessage = await newMessage.save();
+
+        const receiverSocketId = getReceiverSocketId(receiverId)
+        if(receiverSocketId) {
+          io.to(receiverSocketId).emit('newMessage', savedMessage)
+        }
         res.status(201).json(savedMessage)
     } catch (error) {
         console.error('Error in controller:', error)
